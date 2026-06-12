@@ -83,7 +83,22 @@ class _ReportsScreenState extends State<ReportsScreen>
       double p = store.totalProteinForEntries(entries);
       double f = store.totalFatForEntries(entries);
       double c = store.totalCarbsForEntries(entries);
-      return DailySummary(date: day, protein: p, fat: f, carbs: c);
+      double fiber = store.totalFiberForEntries(entries);
+      double iron = store.totalIronForEntries(entries);
+      double sodium = store.totalSodiumForEntries(entries);
+      double calcium = store.totalCalciumForEntries(entries);
+      double potassium = store.totalPotassiumForEntries(entries);
+      return DailySummary(
+        date: day,
+        protein: p,
+        fat: f,
+        carbs: c,
+        fiber: fiber,
+        iron: iron,
+        sodium: sodium,
+        calcium: calcium,
+        potassium: potassium,
+      );
     }).toList();
 
     // Check if we have any logs in the last 7 days
@@ -100,6 +115,11 @@ class _ReportsScreenState extends State<ReportsScreen>
     double totalProtein = 0;
     double totalFat = 0;
     double totalCarbs = 0;
+    double totalFiber = 0;
+    double totalIron = 0;
+    double totalSodium = 0;
+    double totalCalcium = 0;
+    double totalPotassium = 0;
     int loggedDaysCount = 0;
 
     for (var s in summaries) {
@@ -108,6 +128,11 @@ class _ReportsScreenState extends State<ReportsScreen>
         totalProtein += s.protein;
         totalFat += s.fat;
         totalCarbs += s.carbs;
+        totalFiber += s.fiber;
+        totalIron += s.iron;
+        totalSodium += s.sodium;
+        totalCalcium += s.calcium;
+        totalPotassium += s.potassium;
         loggedDaysCount++;
       }
     }
@@ -116,6 +141,11 @@ class _ReportsScreenState extends State<ReportsScreen>
     final double avgProtein = loggedDaysCount > 0 ? totalProtein / 7 : 0.0;
     final double avgFat = loggedDaysCount > 0 ? totalFat / 7 : 0.0;
     final double avgCarbs = loggedDaysCount > 0 ? totalCarbs / 7 : 0.0;
+    final double avgFiber = loggedDaysCount > 0 ? totalFiber / 7 : 0.0;
+    final double avgIron = loggedDaysCount > 0 ? totalIron / 7 : 0.0;
+    final double avgSodium = loggedDaysCount > 0 ? totalSodium / 7 : 0.0;
+    final double avgCalcium = loggedDaysCount > 0 ? totalCalcium / 7 : 0.0;
+    final double avgPotassium = loggedDaysCount > 0 ? totalPotassium / 7 : 0.0;
 
     final targetProfile = store.userProfile;
     final double targetCal =
@@ -215,6 +245,27 @@ class _ReportsScreenState extends State<ReportsScreen>
                 ],
               ),
             ),
+            SizedBox(height: 24),
+            _buildSectionHeader('Weekly Micronutrient Average'),
+            SizedBox(height: 12),
+            _buildCard(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  children: [
+                    _buildMicroDetailRow('Dietary Fiber', avgFiber, 30.0, const Color(0xFF10B981), 'g'),
+                    const SizedBox(height: 12),
+                    _buildMicroDetailRow('Iron', avgIron, 12.0, const Color(0xFFEC4899), 'mg'),
+                    const SizedBox(height: 12),
+                    _buildMicroDetailRow('Calcium', avgCalcium, 1000.0, const Color(0xFF6366F1), 'mg'),
+                    const SizedBox(height: 12),
+                    _buildMicroDetailRow('Potassium', avgPotassium, 3500.0, const Color(0xFF8B5CF6), 'mg'),
+                    const SizedBox(height: 12),
+                    _buildMicroDetailRow('Sodium', avgSodium, 2300.0, const Color(0xFFF59E0B), 'mg'),
+                  ],
+                ),
+              ),
+            ),
             SizedBox(height: 30),
           ],
         ),
@@ -237,7 +288,22 @@ class _ReportsScreenState extends State<ReportsScreen>
       double p = store.totalProteinForEntries(entries);
       double f = store.totalFatForEntries(entries);
       double c = store.totalCarbsForEntries(entries);
-      return DailySummary(date: day, protein: p, fat: f, carbs: c);
+      double fiber = store.totalFiberForEntries(entries);
+      double iron = store.totalIronForEntries(entries);
+      double sodium = store.totalSodiumForEntries(entries);
+      double calcium = store.totalCalciumForEntries(entries);
+      double potassium = store.totalPotassiumForEntries(entries);
+      return DailySummary(
+        date: day,
+        protein: p,
+        fat: f,
+        carbs: c,
+        fiber: fiber,
+        iron: iron,
+        sodium: sodium,
+        calcium: calcium,
+        potassium: potassium,
+      );
     }).toList();
 
     // Check if we have any logs in the last 30 days
@@ -254,6 +320,11 @@ class _ReportsScreenState extends State<ReportsScreen>
     double totalProtein = 0;
     double totalFat = 0;
     double totalCarbs = 0;
+    double totalFiber = 0;
+    double totalIron = 0;
+    double totalSodium = 0;
+    double totalCalcium = 0;
+    double totalPotassium = 0;
     int loggedDaysCount = 0;
 
     for (var s in summaries) {
@@ -262,6 +333,11 @@ class _ReportsScreenState extends State<ReportsScreen>
         totalProtein += s.protein;
         totalFat += s.fat;
         totalCarbs += s.carbs;
+        totalFiber += s.fiber;
+        totalIron += s.iron;
+        totalSodium += s.sodium;
+        totalCalcium += s.calcium;
+        totalPotassium += s.potassium;
         loggedDaysCount++;
       }
     }
@@ -270,6 +346,11 @@ class _ReportsScreenState extends State<ReportsScreen>
     final double avgProtein = loggedDaysCount > 0 ? totalProtein / 30 : 0.0;
     final double avgFat = loggedDaysCount > 0 ? totalFat / 30 : 0.0;
     final double avgCarbs = loggedDaysCount > 0 ? totalCarbs / 30 : 0.0;
+    final double avgFiber = loggedDaysCount > 0 ? totalFiber / 30 : 0.0;
+    final double avgIron = loggedDaysCount > 0 ? totalIron / 30 : 0.0;
+    final double avgSodium = loggedDaysCount > 0 ? totalSodium / 30 : 0.0;
+    final double avgCalcium = loggedDaysCount > 0 ? totalCalcium / 30 : 0.0;
+    final double avgPotassium = loggedDaysCount > 0 ? totalPotassium / 30 : 0.0;
 
     final targetProfile = store.userProfile;
     final double targetCal =
@@ -367,6 +448,27 @@ class _ReportsScreenState extends State<ReportsScreen>
                     ],
                   ),
                 ],
+              ),
+            ),
+            SizedBox(height: 24),
+            _buildSectionHeader('Monthly Micronutrient Average'),
+            SizedBox(height: 12),
+            _buildCard(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  children: [
+                    _buildMicroDetailRow('Dietary Fiber', avgFiber, 30.0, const Color(0xFF10B981), 'g'),
+                    const SizedBox(height: 12),
+                    _buildMicroDetailRow('Iron', avgIron, 12.0, const Color(0xFFEC4899), 'mg'),
+                    const SizedBox(height: 12),
+                    _buildMicroDetailRow('Calcium', avgCalcium, 1000.0, const Color(0xFF6366F1), 'mg'),
+                    const SizedBox(height: 12),
+                    _buildMicroDetailRow('Potassium', avgPotassium, 3500.0, const Color(0xFF8B5CF6), 'mg'),
+                    const SizedBox(height: 12),
+                    _buildMicroDetailRow('Sodium', avgSodium, 2300.0, const Color(0xFFF59E0B), 'mg'),
+                  ],
+                ),
               ),
             ),
             SizedBox(height: 30),
@@ -584,6 +686,84 @@ class _ReportsScreenState extends State<ReportsScreen>
           ),
         ),
         SizedBox(width: 12),
+        Text(
+          '${pct.toStringAsFixed(0)}%',
+          style: TextStyle(
+            color: color,
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMicroDetailRow(
+    String label,
+    double consumed,
+    double target,
+    Color color,
+    String unit,
+  ) {
+    final pct = target > 0 ? (consumed / target) * 100 : 0.0;
+    return Row(
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: Theme.of(context).textTheme.bodyMedium!.color!,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    '${consumed.toStringAsFixed(1)}$unit / ${target.toStringAsFixed(0)}$unit',
+                    style: TextStyle(
+                      color: Theme.of(context).textTheme.bodyMedium!.color!.withOpacity(0.7),
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 5),
+              Stack(
+                children: [
+                  Container(
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).textTheme.bodyMedium!.color!.withOpacity(0.08),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  FractionallySizedBox(
+                    widthFactor: target > 0 ? (consumed / target).clamp(0.0, 1.0) : 0.0,
+                    child: Container(
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: color,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
         Text(
           '${pct.toStringAsFixed(0)}%',
           style: TextStyle(
@@ -944,12 +1124,22 @@ class DailySummary {
   final double protein;
   final double fat;
   final double carbs;
+  final double fiber;
+  final double iron;
+  final double sodium;
+  final double calcium;
+  final double potassium;
 
   DailySummary({
     required this.date,
     required this.protein,
     required this.fat,
     required this.carbs,
+    this.fiber = 0.0,
+    this.iron = 0.0,
+    this.sodium = 0.0,
+    this.calcium = 0.0,
+    this.potassium = 0.0,
   });
 
   double get calories => (protein * 4) + (fat * 9) + (carbs * 4);

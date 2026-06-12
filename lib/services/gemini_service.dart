@@ -355,16 +355,21 @@ class GeminiService {
       final prompt =
           '''
 Analyze this food description: "$text".
-Estimate the macronutrient contents in grams (protein, fat, carbs) for a reasonable standard serving size or the size specified in the text.
-Return a JSON object containing the food name, protein, fat, and carbs.
+Estimate the macronutrient contents in grams (protein, fat, carbs) and micronutrient contents (fiber in grams, iron in milligrams, sodium in milligrams, calcium in milligrams, potassium in milligrams) for a reasonable standard serving size or the size specified in the text.
+Return a JSON object containing the food name, protein, fat, carbs, fiber, iron, sodium, calcium, and potassium.
 The JSON must follow this exact format:
 {
   "name": "Short Name of the Food (e.g. Oatmeal with Bananas)",
   "protein": 12.5,
   "fat": 4.5,
-  "carbs": 45.0
+  "carbs": 45.0,
+  "fiber": 4.0,
+  "iron": 1.8,
+  "sodium": 5.0,
+  "calcium": 25.0,
+  "potassium": 150.0
 }
-Use double numbers for protein, fat, and carbs. Be realistic. If the description is not food, estimate 0.0 for macros.
+Use double numbers for all nutrients. Be realistic. If the description is not food, estimate 0.0 for all nutrient values.
 ''';
 
       final response = await model.generateContent([Content.text(prompt)]);
@@ -381,6 +386,11 @@ Use double numbers for protein, fat, and carbs. Be realistic. If the description
         protein: (data['protein'] as num?)?.toDouble() ?? 0.0,
         fat: (data['fat'] as num?)?.toDouble() ?? 0.0,
         carbs: (data['carbs'] as num?)?.toDouble() ?? 0.0,
+        fiber: (data['fiber'] as num?)?.toDouble() ?? 0.0,
+        iron: (data['iron'] as num?)?.toDouble() ?? 0.0,
+        sodium: (data['sodium'] as num?)?.toDouble() ?? 0.0,
+        calcium: (data['calcium'] as num?)?.toDouble() ?? 0.0,
+        potassium: (data['potassium'] as num?)?.toDouble() ?? 0.0,
         timestamp: DateTime.now(),
       );
     } catch (e) {
@@ -405,16 +415,21 @@ Use double numbers for protein, fat, and carbs. Be realistic. If the description
       );
 
       String prompt = '''
-Analyze this food image. Estimate the macronutrient contents in grams (protein, fat, carbs) for the entire portion shown in the image.
-Return a JSON object containing the food name, protein, fat, and carbs.
+Analyze this food image. Estimate the macronutrient contents in grams (protein, fat, carbs) and micronutrient contents (fiber in grams, iron in milligrams, sodium in milligrams, calcium in milligrams, potassium in milligrams) for the entire portion shown in the image.
+Return a JSON object containing the food name, protein, fat, carbs, fiber, iron, sodium, calcium, and potassium.
 The JSON must follow this exact format:
 {
   "name": "Short Name of the Food (e.g. Avocado Toast with Egg)",
   "protein": 15.0,
   "fat": 12.0,
-  "carbs": 28.0
+  "carbs": 28.0,
+  "fiber": 5.5,
+  "iron": 2.1,
+  "sodium": 340.0,
+  "calcium": 45.0,
+  "potassium": 280.0
 }
-Use double numbers for protein, fat, and carbs. Be realistic. If there is no food in the image, estimate 0.0 for macros.
+Use double numbers for all nutrients. Be realistic. If there is no food in the image, estimate 0.0 for all nutrient values.
 ''';
       if (text != null && text.trim().isNotEmpty) {
         prompt += '\nAdditional user description/context for accuracy: "$text"';
@@ -436,6 +451,11 @@ Use double numbers for protein, fat, and carbs. Be realistic. If there is no foo
         protein: (data['protein'] as num?)?.toDouble() ?? 0.0,
         fat: (data['fat'] as num?)?.toDouble() ?? 0.0,
         carbs: (data['carbs'] as num?)?.toDouble() ?? 0.0,
+        fiber: (data['fiber'] as num?)?.toDouble() ?? 0.0,
+        iron: (data['iron'] as num?)?.toDouble() ?? 0.0,
+        sodium: (data['sodium'] as num?)?.toDouble() ?? 0.0,
+        calcium: (data['calcium'] as num?)?.toDouble() ?? 0.0,
+        potassium: (data['potassium'] as num?)?.toDouble() ?? 0.0,
         timestamp: DateTime.now(),
       );
     } catch (e) {
@@ -452,68 +472,128 @@ Use double numbers for protein, fat, and carbs. Be realistic. If there is no foo
     double protein = 0.0;
     double fat = 0.0;
     double carbs = 0.0;
+    double fiber = 0.0;
+    double iron = 0.0;
+    double sodium = 0.0;
+    double calcium = 0.0;
+    double potassium = 0.0;
 
     if (cleanText.contains('chicken') || cleanText.contains('breast')) {
       name = 'Chicken Breast (Mock)';
       protein = 31.0;
       fat = 3.6;
       carbs = 0.0;
+      iron = 1.0;
+      sodium = 74.0;
+      calcium = 15.0;
+      potassium = 256.0;
     } else if (cleanText.contains('rice')) {
       name = 'White Rice (Mock)';
       protein = 2.7;
       fat = 0.3;
       carbs = 28.0;
+      fiber = 0.4;
+      iron = 0.2;
+      sodium = 1.0;
+      calcium = 10.0;
+      potassium = 35.0;
     } else if (cleanText.contains('egg')) {
       name = 'Boiled Eggs x2 (Mock)';
       protein = 12.0;
       fat = 10.0;
       carbs = 1.0;
+      iron = 1.2;
+      sodium = 124.0;
+      calcium = 50.0;
+      potassium = 126.0;
     } else if (cleanText.contains('banana')) {
       name = 'Banana (Mock)';
       protein = 1.3;
       fat = 0.3;
       carbs = 27.0;
+      fiber = 3.1;
+      iron = 0.3;
+      sodium = 1.0;
+      calcium = 6.0;
+      potassium = 358.0;
     } else if (cleanText.contains('apple')) {
       name = 'Apple (Mock)';
       protein = 0.5;
       fat = 0.3;
       carbs = 25.0;
+      fiber = 4.4;
+      iron = 0.1;
+      sodium = 2.0;
+      calcium = 8.0;
+      potassium = 195.0;
     } else if (cleanText.contains('oatmeal') || cleanText.contains('oats')) {
       name = 'Oatmeal (Mock)';
       protein = 6.0;
       fat = 3.0;
       carbs = 32.0;
+      fiber = 4.0;
+      iron = 1.7;
+      sodium = 2.0;
+      calcium = 20.0;
+      potassium = 115.0;
     } else if (cleanText.contains('salad')) {
       name = 'Garden Salad (Mock)';
       protein = 2.0;
       fat = 5.0;
       carbs = 8.0;
+      fiber = 2.5;
+      iron = 0.8;
+      sodium = 150.0;
+      calcium = 30.0;
+      potassium = 220.0;
     } else if (cleanText.contains('milk')) {
       name = 'Glass of Milk (Mock)';
       protein = 8.0;
       fat = 8.0;
       carbs = 12.0;
+      iron = 0.1;
+      sodium = 105.0;
+      calcium = 300.0;
+      potassium = 366.0;
     } else if (cleanText.contains('protein shake') ||
         cleanText.contains('whey')) {
       name = 'Protein Shake (Mock)';
       protein = 25.0;
       fat = 2.0;
       carbs = 3.0;
+      iron = 0.5;
+      sodium = 160.0;
+      calcium = 150.0;
+      potassium = 220.0;
     } else if (cleanText.contains('salmon') || cleanText.contains('fish')) {
       name = 'Grilled Salmon (Mock)';
       protein = 22.0;
       fat = 13.0;
       carbs = 0.0;
+      iron = 0.9;
+      sodium = 60.0;
+      calcium = 12.0;
+      potassium = 363.0;
     } else if (cleanText.contains('avocado')) {
       name = 'Avocado (Mock)';
       protein = 2.0;
       fat = 15.0;
       carbs = 9.0;
+      fiber = 7.0;
+      iron = 0.6;
+      sodium = 7.0;
+      calcium = 12.0;
+      potassium = 485.0;
     } else {
       name = '$text (Mock)';
       protein = 10.0;
       fat = 8.0;
       carbs = 20.0;
+      fiber = 2.0;
+      iron = 1.0;
+      sodium = 100.0;
+      calcium = 40.0;
+      potassium = 150.0;
     }
 
     return FoodEntry(
@@ -522,6 +602,11 @@ Use double numbers for protein, fat, and carbs. Be realistic. If there is no foo
       protein: protein,
       fat: fat,
       carbs: carbs,
+      fiber: fiber,
+      iron: iron,
+      sodium: sodium,
+      calcium: calcium,
+      potassium: potassium,
       timestamp: DateTime.now(),
     );
   }
@@ -533,30 +618,55 @@ Use double numbers for protein, fat, and carbs. Be realistic. If there is no foo
         'protein': 14.0,
         'fat': 12.5,
         'carbs': 24.0,
+        'fiber': 6.0,
+        'iron': 2.0,
+        'sodium': 320.0,
+        'calcium': 60.0,
+        'potassium': 350.0,
       },
       {
         'name': 'Grilled Chicken Rice Bowl (Mock)',
         'protein': 35.0,
         'fat': 8.0,
         'carbs': 40.0,
+        'fiber': 3.5,
+        'iron': 2.2,
+        'sodium': 480.0,
+        'calcium': 45.0,
+        'potassium': 520.0,
       },
       {
         'name': 'Greek Yogurt with Berries (Mock)',
         'protein': 18.0,
         'fat': 4.0,
         'carbs': 15.0,
+        'fiber': 2.0,
+        'iron': 0.2,
+        'sodium': 70.0,
+        'calcium': 200.0,
+        'potassium': 280.0,
       },
       {
         'name': 'Protein Beef Burger (Mock)',
         'protein': 28.0,
         'fat': 18.0,
         'carbs': 32.0,
+        'fiber': 2.5,
+        'iron': 3.5,
+        'sodium': 650.0,
+        'calcium': 120.0,
+        'potassium': 420.0,
       },
       {
         'name': 'Mixed Nut Salad (Mock)',
         'protein': 8.0,
         'fat': 16.0,
         'carbs': 12.0,
+        'fiber': 4.5,
+        'iron': 1.5,
+        'sodium': 180.0,
+        'calcium': 80.0,
+        'potassium': 310.0,
       },
     ];
 
@@ -574,6 +684,11 @@ Use double numbers for protein, fat, and carbs. Be realistic. If there is no foo
       protein: selection['protein'] as double,
       fat: selection['fat'] as double,
       carbs: selection['carbs'] as double,
+      fiber: selection['fiber'] as double,
+      iron: selection['iron'] as double,
+      sodium: selection['sodium'] as double,
+      calcium: selection['calcium'] as double,
+      potassium: selection['potassium'] as double,
       timestamp: DateTime.now(),
     );
   }

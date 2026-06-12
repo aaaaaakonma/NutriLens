@@ -4,6 +4,11 @@ class FoodEntry {
   final double protein; // in grams
   final double fat; // in grams
   final double carbs; // in grams
+  final double fiber; // in grams
+  final double iron; // in milligrams
+  final double sodium; // in milligrams
+  final double calcium; // in milligrams
+  final double potassium; // in milligrams
   final DateTime timestamp;
   final String? description; // Optional user description/context
 
@@ -13,6 +18,11 @@ class FoodEntry {
     required this.protein,
     required this.fat,
     required this.carbs,
+    this.fiber = 0.0,
+    this.iron = 0.0,
+    this.sodium = 0.0,
+    this.calcium = 0.0,
+    this.potassium = 0.0,
     required this.timestamp,
     this.description,
   });
@@ -28,6 +38,11 @@ class FoodEntry {
     'protein': protein,
     'fat': fat,
     'carbs': carbs,
+    'fiber': fiber,
+    'iron': iron,
+    'sodium': sodium,
+    'calcium': calcium,
+    'potassium': potassium,
     'timestamp': timestamp.toIso8601String(),
     'description': description,
   };
@@ -39,6 +54,11 @@ class FoodEntry {
       protein: (json['protein'] as num?)?.toDouble() ?? 0.0,
       fat: (json['fat'] as num?)?.toDouble() ?? 0.0,
       carbs: (json['carbs'] as num?)?.toDouble() ?? 0.0,
+      fiber: (json['fiber'] as num?)?.toDouble() ?? 0.0,
+      iron: (json['iron'] as num?)?.toDouble() ?? 0.0,
+      sodium: (json['sodium'] as num?)?.toDouble() ?? 0.0,
+      calcium: (json['calcium'] as num?)?.toDouble() ?? 0.0,
+      potassium: (json['potassium'] as num?)?.toDouble() ?? 0.0,
       timestamp: DateTime.parse(json['timestamp'] as String),
       description: json['description'] as String?,
     );
@@ -50,6 +70,11 @@ class FoodEntry {
     double? protein,
     double? fat,
     double? carbs,
+    double? fiber,
+    double? iron,
+    double? sodium,
+    double? calcium,
+    double? potassium,
     DateTime? timestamp,
     String? description,
   }) {
@@ -59,6 +84,11 @@ class FoodEntry {
       protein: protein ?? this.protein,
       fat: fat ?? this.fat,
       carbs: carbs ?? this.carbs,
+      fiber: fiber ?? this.fiber,
+      iron: iron ?? this.iron,
+      sodium: sodium ?? this.sodium,
+      calcium: calcium ?? this.calcium,
+      potassium: potassium ?? this.potassium,
       timestamp: timestamp ?? this.timestamp,
       description: description ?? this.description,
     );

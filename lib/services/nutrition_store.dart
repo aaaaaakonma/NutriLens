@@ -128,6 +128,11 @@ class NutritionStore extends ChangeNotifier {
             protein: (item['protein'] as num).toDouble(),
             fat: (item['fat'] as num).toDouble(),
             carbs: (item['carbs'] as num).toDouble(),
+            fiber: (item['fiber'] as num?)?.toDouble() ?? 0.0,
+            iron: (item['iron'] as num?)?.toDouble() ?? 0.0,
+            sodium: (item['sodium'] as num?)?.toDouble() ?? 0.0,
+            calcium: (item['calcium'] as num?)?.toDouble() ?? 0.0,
+            potassium: (item['potassium'] as num?)?.toDouble() ?? 0.0,
             timestamp: DateTime.parse(item['logged_at'] as String).toLocal(),
           );
         }).toList();
@@ -294,15 +299,35 @@ class NutritionStore extends ChangeNotifier {
     try {
       if (_userProfile.userId.isNotEmpty) {
         final supabase = Supabase.instance.client;
-        await supabase.from('food_entries').upsert({
-          'id': entry.id,
-          'user_id': _userProfile.userId,
-          'name': entry.name,
-          'protein': entry.protein,
-          'fat': entry.fat,
-          'carbs': entry.carbs,
-          'logged_at': entry.timestamp.toUtc().toIso8601String(),
-        });
+        try {
+          // Attempt upserting with new columns
+          await supabase.from('food_entries').upsert({
+            'id': entry.id,
+            'user_id': _userProfile.userId,
+            'name': entry.name,
+            'protein': entry.protein,
+            'fat': entry.fat,
+            'carbs': entry.carbs,
+            'fiber': entry.fiber,
+            'iron': entry.iron,
+            'sodium': entry.sodium,
+            'calcium': entry.calcium,
+            'potassium': entry.potassium,
+            'logged_at': entry.timestamp.toUtc().toIso8601String(),
+          });
+        } catch (dbError) {
+          debugPrint('Error syncing food entry with new columns: $dbError. Falling back to macros only.');
+          // Fallback to basic macros if the remote db columns are missing
+          await supabase.from('food_entries').upsert({
+            'id': entry.id,
+            'user_id': _userProfile.userId,
+            'name': entry.name,
+            'protein': entry.protein,
+            'fat': entry.fat,
+            'carbs': entry.carbs,
+            'logged_at': entry.timestamp.toUtc().toIso8601String(),
+          });
+        }
       }
     } catch (e) {
       debugPrint('Error syncing food entry to Supabase: $e');
@@ -378,5 +403,25 @@ class NutritionStore extends ChangeNotifier {
 
   double totalCarbsForEntries(List<FoodEntry> entries) {
     return entries.fold(0.0, (sum, entry) => sum + entry.carbs);
+  }
+
+  double totalFiberForEntries(List<FoodEntry> entries) {
+    return entries.fold(0.0, (sum, entry) => sum + entry.fiber);
+  }
+
+  double totalIronForEntries(List<FoodEntry> entries) {
+    return entries.fold(0.0, (sum, entry) => sum + entry.iron);
+  }
+
+  double totalSodiumForEntries(List<FoodEntry> entries) {
+    return entries.fold(0.0, (sum, entry) => sum + entry.sodium);
+  }
+
+  double totalCalciumForEntries(List<FoodEntry> entries) {
+    return entries.fold(0.0, (sum, entry) => sum + entry.calcium);
+  }
+
+  double totalPotassiumForEntries(List<FoodEntry> entries) {
+    return entries.fold(0.0, (sum, entry) => sum + entry.potassium);
   }
 }

@@ -107,6 +107,11 @@ class _ChatScreenState extends State<ChatScreen> {
     double totalProtein = 0;
     double totalFat = 0;
     double totalCarbs = 0;
+    double totalFiber = 0;
+    double totalIron = 0;
+    double totalSodium = 0;
+    double totalCalcium = 0;
+    double totalPotassium = 0;
     int loggedDaysCount = 0;
     List<String> logsList = [];
 
@@ -116,19 +121,40 @@ class _ChatScreenState extends State<ChatScreen> {
         double p = store.totalProteinForEntries(entries);
         double f = store.totalFatForEntries(entries);
         double c = store.totalCarbsForEntries(entries);
+        double fiber = store.totalFiberForEntries(entries);
+        double iron = store.totalIronForEntries(entries);
+        double sodium = store.totalSodiumForEntries(entries);
+        double calcium = store.totalCalciumForEntries(entries);
+        double potassium = store.totalPotassiumForEntries(entries);
         double cal = (p * 4) + (f * 9) + (c * 4);
 
         totalCalories += cal;
         totalProtein += p;
         totalFat += f;
         totalCarbs += c;
+        totalFiber += fiber;
+        totalIron += iron;
+        totalSodium += sodium;
+        totalCalcium += calcium;
+        totalPotassium += potassium;
         loggedDaysCount++;
 
         final dateStr = DateFormat('MMM dd, EEE').format(day);
         final foodsStr = entries
             .map(
-              (e) =>
-                  '${e.name} (${e.protein.toStringAsFixed(0)}g P, ${e.fat.toStringAsFixed(0)}g F, ${e.carbs.toStringAsFixed(0)}g C)',
+              (e) {
+                final List<String> details = [
+                  '${e.protein.toStringAsFixed(0)}g P',
+                  '${e.fat.toStringAsFixed(0)}g F',
+                  '${e.carbs.toStringAsFixed(0)}g C',
+                ];
+                if (e.fiber > 0) details.add('${e.fiber.toStringAsFixed(1)}g Fiber');
+                if (e.iron > 0) details.add('${e.iron.toStringAsFixed(1)}mg Iron');
+                if (e.sodium > 0) details.add('${e.sodium.toStringAsFixed(0)}mg Sodium');
+                if (e.calcium > 0) details.add('${e.calcium.toStringAsFixed(0)}mg Calcium');
+                if (e.potassium > 0) details.add('${e.potassium.toStringAsFixed(0)}mg Potassium');
+                return '${e.name} (${details.join(", ")})';
+              },
             )
             .join(', ');
         logsList.add(
@@ -141,6 +167,11 @@ class _ChatScreenState extends State<ChatScreen> {
     final double avgProtein = loggedDaysCount > 0 ? totalProtein / 7 : 0.0;
     final double avgFat = loggedDaysCount > 0 ? totalFat / 7 : 0.0;
     final double avgCarbs = loggedDaysCount > 0 ? totalCarbs / 7 : 0.0;
+    final double avgFiber = loggedDaysCount > 0 ? totalFiber / 7 : 0.0;
+    final double avgIron = loggedDaysCount > 0 ? totalIron / 7 : 0.0;
+    final double avgSodium = loggedDaysCount > 0 ? totalSodium / 7 : 0.0;
+    final double avgCalcium = loggedDaysCount > 0 ? totalCalcium / 7 : 0.0;
+    final double avgPotassium = loggedDaysCount > 0 ? totalPotassium / 7 : 0.0;
 
     return '''
 User Demographics & Profile:
@@ -163,6 +194,11 @@ Weekly Nutrition Log & Performance (Last 7 Days):
 - Average Daily Protein Consumed: ${avgProtein.toStringAsFixed(0)}g (vs Goal: ${profile.targetProtein.toStringAsFixed(0)}g)
 - Average Daily Fat Consumed: ${avgFat.toStringAsFixed(0)}g (vs Goal: ${profile.targetFat.toStringAsFixed(0)}g)
 - Average Daily Carbs Consumed: ${avgCarbs.toStringAsFixed(0)}g (vs Goal: ${profile.targetCarbs.toStringAsFixed(0)}g)
+- Average Daily Fiber Consumed: ${avgFiber.toStringAsFixed(1)}g
+- Average Daily Iron Consumed: ${avgIron.toStringAsFixed(1)}mg
+- Average Daily Sodium Consumed: ${avgSodium.toStringAsFixed(0)}mg
+- Average Daily Calcium Consumed: ${avgCalcium.toStringAsFixed(0)}mg
+- Average Daily Potassium Consumed: ${avgPotassium.toStringAsFixed(0)}mg
 - Logged Daily Meals:
 ${logsList.isEmpty ? '  (No meals logged in the last 7 days)' : logsList.join('\n')}
 ''';

@@ -271,14 +271,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   void _showSuccessSnackBar(FoodEntry entry) {
-    ScaffoldMessenger.of(context).showSnackBar(
+    ScaffoldMessenger.of(context).clearSnackBars();
+    final controller = ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           'Logged: ${entry.name} (${entry.calories.toStringAsFixed(0)} kcal)',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        duration: const Duration(seconds: 2),
+        duration: const Duration(seconds: 3),
         backgroundColor: emeraldDark,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -294,6 +295,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
       ),
     );
+
+    // Force close after 3 seconds to ensure dismissal even if accessibility service overrides it
+    Future.delayed(const Duration(seconds: 3), () {
+      if (mounted) {
+        try {
+          controller.close();
+        } catch (_) {}
+      }
+    });
   }
 
   void _showErrorDialog(String error) {
@@ -837,6 +847,116 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   ),
                                 ],
                               ),
+                              const SizedBox(height: 20),
+                              Divider(
+                                color: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium!
+                                    .color!
+                                    .withOpacity(0.05),
+                              ),
+                              const SizedBox(height: 12),
+                              // Micronutrients Toggle or Row header
+                              Theme(
+                                data: Theme.of(context).copyWith(
+                                  dividerColor: Colors.transparent,
+                                ),
+                                child: ExpansionTile(
+                                  title: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.biotech_outlined,
+                                        size: 18,
+                                        color: emerald,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        'Daily Micronutrients',
+                                        style: TextStyle(
+                                          color: Theme.of(context)
+                                              .textTheme
+                                              .bodyMedium!
+                                              .color!
+                                              .withOpacity(0.85),
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  tilePadding: EdgeInsets.zero,
+                                  childrenPadding: const EdgeInsets.only(top: 8),
+                                  initiallyExpanded: false,
+                                  children: [
+                                    // Row 1: Fiber & Iron
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: _buildMicroProgress(
+                                            name: 'Dietary Fiber',
+                                            consumed: store.totalFiberForEntries(entriesForDay),
+                                            target: 30.0,
+                                            color: const Color(0xFF10B981), // Emerald
+                                            unit: 'g',
+                                          ),
+                                        ),
+                                        const SizedBox(width: 16),
+                                        Expanded(
+                                          child: _buildMicroProgress(
+                                            name: 'Iron',
+                                            consumed: store.totalIronForEntries(entriesForDay),
+                                            target: 12.0,
+                                            color: const Color(0xFFEC4899), // Pink/Iron color
+                                            unit: 'mg',
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 14),
+                                    // Row 2: Calcium & Potassium
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: _buildMicroProgress(
+                                            name: 'Calcium',
+                                            consumed: store.totalCalciumForEntries(entriesForDay),
+                                            target: 1000.0,
+                                            color: const Color(0xFF6366F1), // Indigo
+                                            unit: 'mg',
+                                          ),
+                                        ),
+                                        const SizedBox(width: 16),
+                                        Expanded(
+                                          child: _buildMicroProgress(
+                                            name: 'Potassium',
+                                            consumed: store.totalPotassiumForEntries(entriesForDay),
+                                            target: 3500.0,
+                                            color: const Color(0xFF8B5CF6), // Purple
+                                            unit: 'mg',
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 14),
+                                    // Row 3: Sodium
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: _buildMicroProgress(
+                                            name: 'Sodium',
+                                            consumed: store.totalSodiumForEntries(entriesForDay),
+                                            target: 2300.0,
+                                            color: const Color(0xFFF59E0B), // Amber
+                                            unit: 'mg',
+                                          ),
+                                        ),
+                                        const SizedBox(width: 16),
+                                        const Expanded(child: SizedBox()), // empty spacing for grid alignment
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -1102,6 +1222,76 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+  Widget _buildMicroProgress({
+    required String name,
+    required double consumed,
+    required double target,
+    required Color color,
+    required String unit,
+  }) {
+    final double pct = target > 0 ? (consumed / target).clamp(0.0, 1.0) : 0.0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              name,
+              style: TextStyle(
+                color: Theme.of(
+                  context,
+                ).textTheme.bodyMedium!.color!.withOpacity(0.7),
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            Text(
+              '${consumed.toStringAsFixed(1)}$unit / ${target.toStringAsFixed(0)}$unit',
+              style: TextStyle(
+                color: color,
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        // Linear Progress Bar
+        Stack(
+          children: [
+            Container(
+              height: 5,
+              decoration: BoxDecoration(
+                color: Theme.of(
+                  context,
+                ).textTheme.bodyMedium!.color!.withOpacity(0.05),
+                borderRadius: BorderRadius.circular(2.5),
+              ),
+            ),
+            FractionallySizedBox(
+              widthFactor: pct,
+              child: Container(
+                height: 5,
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(2.5),
+                  boxShadow: [
+                    BoxShadow(
+                      color: color.withOpacity(0.3),
+                      blurRadius: 3,
+                      offset: const Offset(0, 1),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
   Widget _buildFoodEntryItem(FoodEntry entry, NutritionStore store) {
     // Time formatted
     final timeStr = DateFormat('h:mm a').format(entry.timestamp);
@@ -1111,6 +1301,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       direction: DismissDirection.endToStart,
       onDismissed: (direction) {
         store.deleteFoodEntry(entry.id);
+        ScaffoldMessenger.of(context).clearSnackBars();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -1221,26 +1412,56 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ],
                   ),
                   SizedBox(height: 8),
-                  // Small macro pills
-                  Row(
+                  // Small macro/micro pills
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
                     children: [
                       _buildMacroBadge(
                         'P',
                         '${entry.protein.toStringAsFixed(0)}g',
                         Colors.blueAccent,
                       ),
-                      SizedBox(width: 6),
                       _buildMacroBadge(
                         'F',
                         '${entry.fat.toStringAsFixed(0)}g',
                         Colors.amber,
                       ),
-                      SizedBox(width: 6),
                       _buildMacroBadge(
                         'C',
                         '${entry.carbs.toStringAsFixed(0)}g',
                         Colors.redAccent,
                       ),
+                      if (entry.fiber > 0)
+                        _buildMacroBadge(
+                          'Fib',
+                          '${entry.fiber.toStringAsFixed(1)}g',
+                          const Color(0xFF10B981),
+                        ),
+                      if (entry.iron > 0)
+                        _buildMacroBadge(
+                          'Fe',
+                          '${entry.iron.toStringAsFixed(1)}mg',
+                          const Color(0xFFEC4899),
+                        ),
+                      if (entry.sodium > 0)
+                        _buildMacroBadge(
+                          'Na',
+                          '${entry.sodium.toStringAsFixed(0)}mg',
+                          const Color(0xFFF59E0B),
+                        ),
+                      if (entry.calcium > 0)
+                        _buildMacroBadge(
+                          'Ca',
+                          '${entry.calcium.toStringAsFixed(0)}mg',
+                          const Color(0xFF6366F1),
+                        ),
+                      if (entry.potassium > 0)
+                        _buildMacroBadge(
+                          'K',
+                          '${entry.potassium.toStringAsFixed(0)}mg',
+                          const Color(0xFF8B5CF6),
+                        ),
                     ],
                   ),
                 ],
@@ -1252,6 +1473,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               icon: Icon(Icons.delete_outline, color: slateGrey, size: 20),
               onPressed: () {
                 store.deleteFoodEntry(entry.id);
+                ScaffoldMessenger.of(context).clearSnackBars();
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(

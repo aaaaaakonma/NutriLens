@@ -56,6 +56,13 @@ CREATE TABLE IF NOT EXISTS food_entries (
     fat DECIMAL(6, 2) NOT NULL DEFAULT 0.00 CHECK (fat >= 0),
     carbs DECIMAL(6, 2) NOT NULL DEFAULT 0.00 CHECK (carbs >= 0),
     
+    -- Micronutrients
+    fiber DECIMAL(6, 2) NOT NULL DEFAULT 0.00 CHECK (fiber >= 0), -- in grams
+    iron DECIMAL(6, 2) NOT NULL DEFAULT 0.00 CHECK (iron >= 0), -- in milligrams
+    sodium DECIMAL(6, 2) NOT NULL DEFAULT 0.00 CHECK (sodium >= 0), -- in milligrams
+    calcium DECIMAL(6, 2) NOT NULL DEFAULT 0.00 CHECK (calcium >= 0), -- in milligrams
+    potassium DECIMAL(6, 2) NOT NULL DEFAULT 0.00 CHECK (potassium >= 0), -- in milligrams
+    
     -- Automatically calculated derived calories (4 kcal/g protein/carbs, 9 kcal/g fat)
     calories DECIMAL(8, 2) GENERATED ALWAYS AS (
         (protein * 4.0) + (fat * 9.0) + (carbs * 4.0)
