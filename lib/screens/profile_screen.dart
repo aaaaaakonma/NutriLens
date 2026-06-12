@@ -604,6 +604,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             value: 'Russian',
                             child: Text('Russian (Русский)'),
                           ),
+                          DropdownMenuItem(
+                            value: 'Indonesian',
+                            child: Text('Indonesian (Bahasa Indonesia)'),
+                          ),
                         ],
                         onChanged: (val) {
                           if (val != null) {

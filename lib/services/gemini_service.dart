@@ -22,6 +22,18 @@ class GeminiService {
     return sanitized;
   }
 
+  // Robust number parsing helper to handle string values returned from LLM
+  static double _parseNumber(dynamic value) {
+    if (value == null) return 0.0;
+    if (value is num) return value.toDouble();
+    if (value is String) {
+      // Strip any units like "g", "mg", "kcal", spaces, etc.
+      final clean = value.replaceAll(RegExp(r'[^0-9.]'), '');
+      return double.tryParse(clean) ?? 0.0;
+    }
+    return 0.0;
+  }
+
   // Get or lease token from Vercel Backend
   static Future<String> _getLeaseToken(
     String backendUrl,
@@ -280,9 +292,14 @@ class GeminiService {
       return FoodEntry(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
         name: data['name']?.toString() ?? text,
-        protein: (data['protein'] as num?)?.toDouble() ?? 0.0,
-        fat: (data['fat'] as num?)?.toDouble() ?? 0.0,
-        carbs: (data['carbs'] as num?)?.toDouble() ?? 0.0,
+        protein: _parseNumber(data['protein']),
+        fat: _parseNumber(data['fat']),
+        carbs: _parseNumber(data['carbs']),
+        fiber: _parseNumber(data['fiber']),
+        iron: _parseNumber(data['iron']),
+        sodium: _parseNumber(data['sodium']),
+        calcium: _parseNumber(data['calcium']),
+        potassium: _parseNumber(data['potassium']),
         timestamp: DateTime.now(),
       );
     } catch (e) {
@@ -326,9 +343,14 @@ class GeminiService {
       return FoodEntry(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
         name: data['name']?.toString() ?? 'Scanned Food',
-        protein: (data['protein'] as num?)?.toDouble() ?? 0.0,
-        fat: (data['fat'] as num?)?.toDouble() ?? 0.0,
-        carbs: (data['carbs'] as num?)?.toDouble() ?? 0.0,
+        protein: _parseNumber(data['protein']),
+        fat: _parseNumber(data['fat']),
+        carbs: _parseNumber(data['carbs']),
+        fiber: _parseNumber(data['fiber']),
+        iron: _parseNumber(data['iron']),
+        sodium: _parseNumber(data['sodium']),
+        calcium: _parseNumber(data['calcium']),
+        potassium: _parseNumber(data['potassium']),
         timestamp: DateTime.now(),
       );
     } catch (e) {
@@ -383,14 +405,14 @@ Use double numbers for all nutrients. Be realistic. If the description is not fo
       return FoodEntry(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
         name: data['name']?.toString() ?? text,
-        protein: (data['protein'] as num?)?.toDouble() ?? 0.0,
-        fat: (data['fat'] as num?)?.toDouble() ?? 0.0,
-        carbs: (data['carbs'] as num?)?.toDouble() ?? 0.0,
-        fiber: (data['fiber'] as num?)?.toDouble() ?? 0.0,
-        iron: (data['iron'] as num?)?.toDouble() ?? 0.0,
-        sodium: (data['sodium'] as num?)?.toDouble() ?? 0.0,
-        calcium: (data['calcium'] as num?)?.toDouble() ?? 0.0,
-        potassium: (data['potassium'] as num?)?.toDouble() ?? 0.0,
+        protein: _parseNumber(data['protein']),
+        fat: _parseNumber(data['fat']),
+        carbs: _parseNumber(data['carbs']),
+        fiber: _parseNumber(data['fiber']),
+        iron: _parseNumber(data['iron']),
+        sodium: _parseNumber(data['sodium']),
+        calcium: _parseNumber(data['calcium']),
+        potassium: _parseNumber(data['potassium']),
         timestamp: DateTime.now(),
       );
     } catch (e) {
@@ -448,14 +470,14 @@ Use double numbers for all nutrients. Be realistic. If there is no food in the i
       return FoodEntry(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
         name: data['name']?.toString() ?? 'Scanned Food',
-        protein: (data['protein'] as num?)?.toDouble() ?? 0.0,
-        fat: (data['fat'] as num?)?.toDouble() ?? 0.0,
-        carbs: (data['carbs'] as num?)?.toDouble() ?? 0.0,
-        fiber: (data['fiber'] as num?)?.toDouble() ?? 0.0,
-        iron: (data['iron'] as num?)?.toDouble() ?? 0.0,
-        sodium: (data['sodium'] as num?)?.toDouble() ?? 0.0,
-        calcium: (data['calcium'] as num?)?.toDouble() ?? 0.0,
-        potassium: (data['potassium'] as num?)?.toDouble() ?? 0.0,
+        protein: _parseNumber(data['protein']),
+        fat: _parseNumber(data['fat']),
+        carbs: _parseNumber(data['carbs']),
+        fiber: _parseNumber(data['fiber']),
+        iron: _parseNumber(data['iron']),
+        sodium: _parseNumber(data['sodium']),
+        calcium: _parseNumber(data['calcium']),
+        potassium: _parseNumber(data['potassium']),
         timestamp: DateTime.now(),
       );
     } catch (e) {

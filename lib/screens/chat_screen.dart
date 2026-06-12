@@ -85,6 +85,8 @@ class _ChatScreenState extends State<ChatScreen> {
         return "مرحباً! أنا مستشار التغذية الخاص بك بالذكاء الاصطناعي. 🥗\n\nلقد قمت بتحميل ملفك الشخصي، وخياراتك الغذائية، واستنتجت موقعك كـ **$location**، وقمت بتحليل سجلاتك للأسبوع الماضي.\n\nكيف يمكنني دعم رحلتك الغذائية، أو اقتراح أفكار للوجبات، أو تقديم المشورة اليوم؟";
       case 'Russian':
         return "Здравствуйте! Я ваш ИИ-консультант по питанию. 🥗\n\nЯ загрузил ваш профиль, диетические предпочтения, определил ваше местоположение как **$location** и проанализировал ваши записи за прошедшую неделю.\n\nЧем я могу помочь вам сегодня в вашем путешествии по правильному питанию, предложить идеи блюд или дать совет?";
+      case 'Indonesian':
+        return "Halo! Saya adalah Penasihat Nutrisi AI Anda. 🥗\n\nSaya telah memuat profil, pilihan diet, menyimpulkan lokasi Anda sebagai **$location**, dan menganalisis log Anda selama seminggu terakhir.\n\nBagaimana saya dapat mendukung perjalanan nutrisi Anda, menyarankan ide makanan, atau memberikan saran hari ini?";
       default:
         return "Hello! I am your NutriLens AI Advisor. 🥗\n\nI have loaded your profile, dietary choices, inferred your location as **$location**, and analyzed your logs for the past week. \n\nHow can I support your nutrition journey, suggest meal ideas, or provide advice today?";
     }
