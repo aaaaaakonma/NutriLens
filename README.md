@@ -1,4 +1,4 @@
-# nutrilens
+# NutriLens
 
 A new Flutter project.
 
